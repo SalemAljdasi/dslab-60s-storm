@@ -426,6 +426,16 @@ function narrate(kicker,word,line){
   aftermath.innerHTML='';
 }
 
+
+/* auto-glide: visitor only taps, page carries them */
+function glide(el,block='center'){
+  if(!el)return;
+  setTimeout(()=>el.scrollIntoView({behavior:reduced?'auto':'smooth',block}),60);
+}
+function glideStage(){
+  glide(innerWidth<=980?document.querySelector('.phone-wrap'):document.querySelector('.stage'),'center');
+}
+
 /* risk + timer */
 let risk=18,timeLeft=60,timerId=null,expired=false;
 function setRisk(v){risk=Math.max(4,Math.min(98,v));
@@ -464,6 +474,7 @@ function showChoices(hint,choices,onPick){
     actions.appendChild(b);
   });
   actions.classList.remove('hidden');
+  if(innerWidth<=980)glide(document.querySelector('.phone-wrap'),'center');
 }
 function consequence(good,title,line,nextLabel,next){
   if(good)goodCount++;
@@ -473,10 +484,12 @@ function consequence(good,title,line,nextLabel,next){
   aftermath.appendChild(box);
   const btn=document.createElement('button');btn.className='next-btn';btn.textContent=nextLabel;
   btn.addEventListener('click',next);aftermath.appendChild(btn);
+  setTimeout(()=>glide(btn,'center'),1500);
   if(!good)glitch();
 }
 
 function sceneShock(){
+  glideStage();
   document.body.classList.add('danger');
   narrate('The Shock · الصدمة','رقمك<br><em>يُسرق الآن</em>','هاتفك يهتز. إشعارات لا تتوقف. وعدّاد يركض.');
   clearPhone();lockClock();
@@ -487,11 +500,12 @@ function sceneShock(){
   setRisk(36);startTimer();heartbeat();
   setTimeout(()=>{
     const btn=document.createElement('button');btn.className='next-btn';btn.textContent='ماذا تفعل؟ ←';
-    btn.addEventListener('click',sceneWhatsApp);aftermath.appendChild(btn);
+    btn.addEventListener('click',sceneWhatsApp);aftermath.appendChild(btn);glide(btn,'center');
   },5200);
 }
 
 function sceneWhatsApp(){
+  glideStage();
   narrate('01 · واتساب','رسائل تُرسل<br><em>باسمك</em>','المهاجم يكتب لمصدرك الآن، من رقمك الرسمي.');
   clearPhone();appHead('م','مصدر ميداني','متصل الآن');
   bubble('أستاذ، وصلتني رسالة غريبة من رقمك…','in',300);
@@ -513,6 +527,7 @@ function sceneWhatsApp(){
 }
 
 function sceneFiles(){
+  glideStage();
   narrate('02 · الأرشيف','ملفاتك<br><em>تُشفّر</em>','سنوات من المقابلات والمستندات… تختفي أمامك.');
   clearPhone();appHead('▦','ملفاتي','جارٍ التشفير',true);
   const files=[['interview_source_01.mp4','يُشفّر الآن',72],['documents_marib.pdf','في الانتظار',38],
@@ -539,6 +554,7 @@ function sceneFiles(){
 }
 
 function scenePage(){
+  glideStage();
   narrate('03 · الصفحة','صفحتك<br><em>اختفت</em>','سنوات من الجمهور والمحتوى… صفحة غير موجودة.');
   clearPhone();appHead('f','صفحة مؤسستك','غير متاحة',true);
   const g=document.createElement('div');g.className='page-gone';
@@ -560,18 +576,19 @@ function scenePage(){
 }
 
 function sceneRescue(){
+  glideStage();
   narrate('The Rescue · الإنقاذ','وحدك تخسر.<br><em>مع المختبر؟</em>',
     `قراراتك الآمنة: ${goodCount} من 3 · الخطر الآن ${risk}%.`);
   const btn=document.createElement('button');btn.className='rescue-btn';
   btn.textContent='تفعيل استجابة مختبر السلامة الرقمية — صدى';
-  aftermath.appendChild(btn);
+  aftermath.appendChild(btn);setTimeout(()=>glide(btn,'center'),500);
   const stepsBox=document.createElement('div');stepsBox.className='steps';aftermath.appendChild(stepsBox);
   const steps=['عزل الجهاز والرقم','تأمين الحسابات','استرداد الرقم والصفحة','فحص التسريب وحماية المصادر','استعادة الأرشيف كاملاً','التحصين والمتابعة'];
   stepsBox.innerHTML=steps.map(s=>`<div class="step"><span class="dot">✓</span><b>${s}</b></div>`).join('');
   btn.addEventListener('click',()=>{
     btn.disabled=true;btn.textContent='الاستجابة جارية…';
     document.body.classList.remove('danger');document.body.classList.add('safe');
-    stopTimer('أُوقف العدّاد','المختبر تولّى الموقف');
+    stopTimer('أُوقف العدّاد','المختبر تولّى الموقف');glide(stepsBox,'center');
     clearPhone();lockClock();
     notify('مختبر السلامة الرقمية — صدى','بدأت الاستجابة','نحن معك الآن. لا تلمس الجهاز.','safe-n',300);
     [...stepsBox.children].forEach((el,i)=>{
@@ -594,6 +611,7 @@ function sceneDone(){
   const btn=document.createElement('button');btn.className='next-btn';btn.textContent='أثر 2026 ↓';
   btn.addEventListener('click',()=>$('impact').scrollIntoView({behavior:reduced?'auto':'smooth'}));
   aftermath.appendChild(btn);
+  setTimeout(()=>glide($('impact'),'start'),1600);
 }
 
 /* impact */
